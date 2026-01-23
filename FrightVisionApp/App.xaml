@@ -1,0 +1,17 @@
+﻿<Application x:Class="FrightVisionApp.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:FrightVisionApp"
+             xmlns:toolkit="http://schemas.xceed.com/wpf/xaml/toolkit"
+             DispatcherUnhandledException="Application_DispatcherUnhandledException">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/FrightVision.App;component/Styles/Theme.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/FrightVision.App;component/Controls/Pinwheel.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <toolkit:InverseBoolConverter x:Key="InvertedBool" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

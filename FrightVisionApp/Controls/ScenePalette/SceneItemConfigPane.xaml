@@ -1,0 +1,216 @@
+﻿<UserControl x:Class="FrightVision.App.Controls.ScenePalette.SceneItemConfigPane"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             xmlns:local="clr-namespace:FrightVision.App.Controls.ScenePalette"
+             xmlns:data="clr-namespace:FrightVision.Data.Model;assembly=FrightVision.Data"
+             xmlns:wpfTool="clr-namespace:Xceed.Wpf.Toolkit;assembly=Xceed.Wpf.Toolkit.NET5"
+             xmlns:v="clr-namespace:FrightVision.App.Validators"
+             mc:Ignorable="d" 
+             d:DesignHeight="650" d:DesignWidth="350"
+             d:Background="Black">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Styles/Theme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <Style TargetType="{x:Type Expander}">
+                <Setter Property="Foreground" Value="White" />
+                <Setter Property="FontFamily" Value="Bahnschrift" />
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="IsExpanded" Value="True" />
+            </Style>
+            <Style TargetType="{x:Type StackPanel}">
+                <Setter Property="Margin" Value="3" />
+            </Style>
+            <Style TargetType="{x:Type wpfTool:IntegerUpDown}">
+                <Setter Property="Height" Value="20" />
+                <Setter Property="Width" Value="80" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Background" Value="Black" />
+                <Setter Property="Foreground" Value="White" />
+                <Setter Property="FontFamily" Value="Bahnschrift" />
+                <Setter Property="FontSize" Value="14" />
+            </Style>
+            <Style TargetType="TextBox">
+                <Setter Property="Background" Value="Black" />
+                <Setter Property="Foreground" Value="White" />
+                <Setter Property="FontFamily" Value="Bahnschrift" />
+                <Setter Property="FontSize" Value="14" />
+            </Style>
+
+            <Style x:Key="PowerUserWithoutTheFaceAppReader" TargetType="{x:Type StackPanel}">
+                <Setter Property="Margin" Value="3" />
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Style.Triggers>
+                    <MultiDataTrigger>
+                        <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding IsFaceAppReader}" Value="False" />
+                            <Condition Binding="{Binding IsPowerUserMode}" Value="True" />
+                        </MultiDataTrigger.Conditions>
+                        <MultiDataTrigger.Setters>
+                            <Setter Property="Visibility" Value="Visible" />
+                        </MultiDataTrigger.Setters>
+                    </MultiDataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="HiddenWithFaceAppReader" TargetType="{x:Type StackPanel}">
+                <Setter Property="Margin" Value="3" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsFaceAppReader}" Value="True">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            
+            <ObjectDataProvider x:Key="readerTypeFromEnum" MethodName="GetValues"
+                            ObjectType="{x:Type sys:Enum}">
+                <ObjectDataProvider.MethodParameters>
+                    <x:Type TypeName="data:ReaderTypeEnum"/>
+                </ObjectDataProvider.MethodParameters>
+            </ObjectDataProvider>
+            <ObjectDataProvider x:Key="cameraTypeFromEnum" MethodName="GetValues"
+                            ObjectType="{x:Type sys:Enum}">
+                <ObjectDataProvider.MethodParameters>
+                    <x:Type TypeName="data:IpCameraType"/>
+                </ObjectDataProvider.MethodParameters>
+            </ObjectDataProvider>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Orientation="Vertical">
+                <Expander Header="RFID Sensor">
+                    
+                    <StackPanel Orientation="Vertical">
+                        <StackPanel Orientation="Horizontal"
+                            Visibility="{Binding IsPowerUserMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Text="Sensor Type" />
+                            <ComboBox Width="100" Margin="89 0 0 0"
+                                      ItemsSource="{Binding Source={StaticResource readerTypeFromEnum}}"
+                                      SelectedItem="{Binding Path=ReaderType}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Target IP" />
+                            <TextBox Margin="110 0 0 0" Width="160">
+                                <TextBox.Text>
+                                    <Binding Path="ReaderIp" UpdateSourceTrigger="PropertyChanged" Mode="TwoWay">
+                                        <Binding.ValidationRules>
+                                            <v:IPAddressValidationRule />
+                                        </Binding.ValidationRules>
+                                    </Binding>
+                                </TextBox.Text>
+                            </TextBox>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal"
+                                    Visibility="{Binding IsPowerUserMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Text="Target Port" />
+                            <TextBox Text="{Binding ReaderPort, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="96 0 0 0" Width="80" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal"
+                                    Style="{StaticResource PowerUserWithoutTheFaceAppReader}">
+                            <TextBlock Text="Device Address" />
+                            <TextBox Text="{Binding ReaderDeviceAddress, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="68 0 0 0" Width="80" />
+                        </StackPanel>
+                        <Separator Visibility="{Binding IsFaceAppReader, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
+                        <StackPanel Orientation="Horizontal"
+                                    Style="{StaticResource HiddenWithFaceAppReader}">
+                            <TextBlock Text="Beep on Detection" />
+                            <CheckBox IsChecked="{Binding BeepOnDetection, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="51 5 0 0"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal"
+                                    Style="{StaticResource HiddenWithFaceAppReader}">
+                            <TextBlock Text="Antenna Power (dB)" />
+                            <wpfTool:IntegerUpDown Text="0" Value="{Binding AntennaPower, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="30" Margin="40 0 0 0"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal"
+                                    Style="{StaticResource PowerUserWithoutTheFaceAppReader}">
+                            <TextBlock Text="Inventory Algrthm" />
+                            <ComboBox SelectedValue="{Binding InventoryAlgorithm, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="50" Margin="28 0 10 0">
+                                <sys:Int32>0</sys:Int32>
+                                <sys:Int32>1</sys:Int32>
+                                <sys:Int32>2</sys:Int32>
+                            </ComboBox>
+                            <TextBlock Text="Q Value" />
+                            <ComboBox SelectedValue="{Binding QValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="50" Margin="10 0 0 0">
+                                <sys:Int32>0</sys:Int32>
+                                <sys:Int32>1</sys:Int32>
+                                <sys:Int32>2</sys:Int32>
+                                <sys:Int32>3</sys:Int32>
+                                <sys:Int32>4</sys:Int32>
+                                <sys:Int32>5</sys:Int32>
+                                <sys:Int32>6</sys:Int32>
+                                <sys:Int32>7</sys:Int32>
+                                <sys:Int32>8</sys:Int32>
+                            </ComboBox>
+                        </StackPanel>
+                    </StackPanel>
+                </Expander>
+                <Expander Header="Camera">
+                    <StackPanel Orientation="Vertical">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Camera Type" />
+                            <ComboBox Width="100" Margin="84 0 0 0"
+                                      ItemsSource="{Binding Source={StaticResource cameraTypeFromEnum}}"
+                                      SelectedItem="{Binding Path=CameraType}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Target IP" />
+                            <TextBox Margin="110 0 0 0" Width="160">
+                                <TextBox.Text>
+                                    <Binding Path="CameraIp" UpdateSourceTrigger="PropertyChanged" Mode="TwoWay">
+                                        <Binding.ValidationRules>
+                                            <v:IPAddressValidationRule />
+                                        </Binding.ValidationRules>
+                                    </Binding>
+                                </TextBox.Text>
+                            </TextBox>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Visibility="{Binding IsPowerUserMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Text="Channel" HorizontalAlignment="Left" />
+                            <wpfTool:IntegerUpDown Text="0" Value="{Binding CameraChannel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="114,0,0,0" Width="160" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal"
+                                    Visibility="{Binding IsPowerUserMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Text="Username" />
+                            <TextBox Text="{Binding CameraUsername, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="101 0 0 0" Width="160" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal"
+                                    Visibility="{Binding IsPowerUserMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Text="Password" />
+                            <TextBox Text="{Binding CameraPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="104 0 0 0" Width="160" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal"
+                                    Visibility="{Binding IsPowerUserMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Text="Preview Port" />
+                            <TextBox Text="{Binding CameraPreviewPort, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="85 0 0 0" Width="80" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal"
+                                    Visibility="{Binding IsPowerUserMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <TextBlock Text="RTSP Port" />
+                            <TextBox Text="{Binding CameraRtspPort, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="102 0 0 0" Width="80" />
+                        </StackPanel>
+                    </StackPanel>
+                </Expander>
+                <Expander Header="Recording">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Label Content="Detection Lead-In" Style="{StaticResource DetailText}" VerticalAlignment="Center" Margin="0 0 12 0"/>
+                            <wpfTool:IntegerUpDown Text="0" Value="{Binding LeadIn, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="30 0 0 0"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Label Content="Detection Lead-Out" Style="{StaticResource DetailText}" VerticalAlignment="Center"/>
+                            <wpfTool:IntegerUpDown Text="0" Value="{Binding LeadOut, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="32 0 0 0" />
+                        </StackPanel>
+                    </StackPanel>
+                </Expander>
+            </StackPanel>
+        </ScrollViewer>
+        <Grid Grid.Row="4">
+        </Grid>
+    </Grid>
+</UserControl>

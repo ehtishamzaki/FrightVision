@@ -1,0 +1,12 @@
+//  facev services
+syntax = "proto3";
+package videobooth.facev2.services;
+import "google/protobuf/empty.proto";
+
+import "events.proto";
+
+service PersonEventService
+{
+	// Subscribe to the events
+	rpc Subscribe(google.protobuf.Empty) returns (stream videobooth.facev2.events.Event);
+}

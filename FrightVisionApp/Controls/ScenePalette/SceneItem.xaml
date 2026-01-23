@@ -1,0 +1,183 @@
+﻿<UserControl x:Class="FrightVision.App.Controls.ScenePalette.SceneItem"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:FrightVision.App.Controls.ScenePalette"
+             xmlns:controls="clr-namespace:FrightVision.App.Controls"
+             xmlns:c="clr-namespace:FrightVision.App.Converters"       
+             
+             xmlns:spvm="clr-namespace:FrightVision.App.ViewModels.ScenePalette"  
+             d:DataContext="{d:DesignInstance Type=spvm:SceneItemViewModel}"
+             mc:Ignorable="d" 
+             Opacity="0.75"
+             Height="800"
+             Width="350"
+             x:Name="sceneItem">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/FrightVision.App;component/Styles/Theme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <c:DeviceStatusConverter x:Key="statusConverter" />
+            <c:HardwareProgressConverter x:Key="progressConverter" />
+            <BooleanToVisibilityConverter x:Key="booleanToVisibility" />
+
+            <Style x:Key="StatusLamp" TargetType="controls:LedControl">
+                <Setter Property="LedBorderThickness" Value="4.0" />
+                <Setter Property="Height" Value="30" />
+                <Setter Property="Width" Value="30" />
+                <Setter Property="IsAnimated" Value="False" />
+            </Style>
+
+            <Style x:Key="SceneButton" TargetType="Button">
+                <Setter Property="Foreground" Value="{x:Null}" />
+                <Setter Property="BorderBrush" Value="{x:Null}" />
+                <Setter Property="Height" Value="42" />
+                <Setter Property="Width" Value="42" />
+                <Setter Property="Border.CornerRadius" Value="5" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border CornerRadius="{TemplateBinding Border.CornerRadius}" 
+                                    Background="{TemplateBinding Background}">
+                                <ContentPresenter x:Name="contentPresenter"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}" 
+                                      Content="{TemplateBinding Content}" 
+                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Opacity" Value="0.5"/>
+                    </Trigger>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter Property="Opacity" Value="0.4"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <UserControl.Background>
+        <ImageBrush ImageSource="/Resources/Column.png"/>
+    </UserControl.Background>
+
+    <Grid>
+        <Border CornerRadius="10" Background="{StaticResource ControlBackground}">
+            <Grid ClipToBounds="True">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="180" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0">
+                    <controls:EditableLabel Height="50" Margin="10 10 0 0" Text="{Binding Path=SceneLabel, Mode=TwoWay}" d:Text="Scene Label" 
+                        VerticalContentAlignment="Center" />
+                </StackPanel>
+
+                <local:Viewport Grid.Row="1" Margin="10,0" x:Name="theViewport" ClipToBounds="True"
+                                MyHandle="{Binding ViewportHandle, Mode=OneWayToSource}" />
+
+                <Grid Grid.Row="2" Margin="10,10,10,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="30" />
+                        <ColumnDefinition Width="3*" />
+                        <ColumnDefinition Width="2*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                        <RowDefinition />
+                    </Grid.RowDefinitions>
+
+                    <!-- Status indicators -->
+                    <controls:LedControl Style="{StaticResource StatusLamp}" Fill="{Binding CameraStatus, Converter={StaticResource statusConverter}}" d:Fill="Red" Grid.Row="0" Grid.Column="0"></controls:LedControl>
+                    <controls:LedControl Style="{StaticResource StatusLamp}" Fill="{Binding RecordingStatus, Converter={StaticResource statusConverter}}" d:Fill="Red" Grid.Row="1" Grid.Column="0"></controls:LedControl>
+                    <controls:LedControl Style="{StaticResource StatusLamp}" Fill="{Binding ReaderStatus, Converter={StaticResource statusConverter}}" d:Fill="Red" Grid.Row="2" Grid.Column="0"></controls:LedControl>
+
+                    <!-- Status description -->
+                    <Label Content="Camera Status" VerticalContentAlignment="Center" Style="{StaticResource SecondaryText}"
+                           Grid.Row="0" Grid.Column="1" />
+                    <Label Content="Recording Status" VerticalContentAlignment="Center" Style="{StaticResource SecondaryText}"
+                           Grid.Row="1" Grid.Column="1" />
+                    <Label Content="Sensor Status" VerticalContentAlignment="Center" Style="{StaticResource SecondaryText}" 
+                           Grid.Row="2" Grid.Column="1" />
+
+                    <!-- Control buttons -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" 
+                                Grid.Column="2" Grid.Row="0" Grid.RowSpan="3">
+                        <Button Command="{Binding ShowConfigurationCommand}"
+                                IsEnabled="{Binding HardwareControlProgress, Converter={StaticResource progressConverter}}"
+                                Style="{StaticResource SceneButton}" Margin="0,5,8,5">
+                            <Button.Background>
+                                <ImageBrush ImageSource="/Resources/scene_config.png"/>
+                            </Button.Background>
+                        </Button>
+                        <Button Command="{Binding ToggleScenePowerCommand}"
+                                IsEnabled="{Binding HardwareControlProgress, Converter={StaticResource progressConverter}}"
+                                Style="{StaticResource SceneButton}" Margin="8,5,0,5">
+                            <Button.Background>
+                                <ImageBrush ImageSource="/Resources/scene_power.png"/>
+                            </Button.Background>
+                        </Button>
+                    </StackPanel>
+
+                    <Separator Foreground="#6A6A6A" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Height="1" Margin="10"></Separator>
+                </Grid>
+
+                <Grid Grid.Row="3">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Hidden" />
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding Path=IsProgressSpinnerHidden}" Value="False" />
+                                        <Condition Binding="{Binding Path=IsShowingTags}" Value="True" />
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <local:HardwareProgressSpinner 
+                        HardwareControlProgress="{Binding HardwareControlProgress, Converter={StaticResource progressConverter}}" 
+                        ErrorMessage="{Binding ErrorMessage}"/>
+                </Grid>
+
+                <Grid Grid.Row="3">
+                    <Grid.Resources>
+                        <DataTemplate DataType="{x:Type spvm:SceneItemTagsViewModel}">
+                            <local:SceneItemTagsPane />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type spvm:SceneItemConfigViewModel}">
+                            <local:SceneItemConfigPane />
+                        </DataTemplate>
+                    </Grid.Resources>
+
+                    <ContentControl Content="{Binding CurrentPane}" Padding="10" ClipToBounds="True" />
+                </Grid>
+
+                <StackPanel Grid.Row="4" Visibility="{Binding IsShowingConfig, Converter={StaticResource booleanToVisibility}}" Margin="0 10 0 10">
+                    <UniformGrid Columns="2">
+                        <StackPanel Orientation="Vertical">
+                            <Button Content="Accept" Command="{Binding ApplyConfigurationCommand}" IsEnabled="{Binding IsConfigurationChanged}" Style="{StaticResource HighlightButton}"  />
+                        </StackPanel>
+                        <Button Content="Cancel" Command="{Binding CloseConfigurationCommand}" Style="{StaticResource CommonButton}" />
+                    </UniformGrid>
+                    <Label Content="Accepting this configuration will restart the scene" Visibility="{Binding RestartRequired, Converter={StaticResource booleanToVisibility}}" 
+                           HorizontalAlignment="Center" Style="{StaticResource SecondaryText}" FontSize="14" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

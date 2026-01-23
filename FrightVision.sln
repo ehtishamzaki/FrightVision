@@ -1,0 +1,98 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.2.32602.215
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FrightVision.App", "FrightVisionApp\FrightVision.App.csproj", "{9D5B58D7-6A36-421A-A2F5-58C258FEEFDA}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FrightVision", "FrightVision.Lib\FrightVision.csproj", "{C5556654-B131-4DFB-A1CD-A877A5EFB3F2}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FrightVision.Data", "FrightVision.Data\FrightVision.Data.csproj", "{D99A945B-DC34-4E77-8869-48F76CFAD62D}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FrightVision.Api", "FrightVision.Api\FrightVision.Api.csproj", "{DA401E75-CAC5-45D6-A220-01E0543ABA5D}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ReaderTestApp", "ReaderTestApp\ReaderTestApp.csproj", "{787E8C20-B3AF-4255-9AAA-3BB65046CCD4}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Frightivision.Lib.Tests", "Frightivision.Lib.Tests\Frightivision.Lib.Tests.csproj", "{B161EBA6-070A-4F27-8622-F127046D22BA}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Frightvision.InitialiseApp", "Frightvision.InitialiseApp\Frightvision.InitialiseApp.csproj", "{B24BAEC8-B1AB-4FE5-AF15-0276ACB17B31}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FrightVision.Api.Tests", "FrightVision.ApiTests\FrightVision.Api.Tests.csproj", "{8084B633-AF95-474B-9F72-80BF81071501}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Utils", "Utils", "{63817A7D-31B2-4F03-8592-2A104D9278CD}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{44A7180D-641E-4A9A-9588-7D6E603AA1CD}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NuGetPackages", "NuGetPackages", "{D8C67929-985D-45A8-B21B-2A8A74766A50}"
+	ProjectSection(SolutionItems) = preProject
+		NuGetPackages\FrightVision.Devices.Dahua.1.0.1.nupkg = NuGetPackages\FrightVision.Devices.Dahua.1.0.1.nupkg
+		NuGetPackages\FrightVision.Devices.HikVision.1.0.0.nupkg = NuGetPackages\FrightVision.Devices.HikVision.1.0.0.nupkg
+		NuGetPackages\FrightVision.Devices.SysIOT.1.0.0.nupkg = NuGetPackages\FrightVision.Devices.SysIOT.1.0.0.nupkg
+		NuGetPackages\FrightVision.Devices.Uniview.1.0.0.nupkg = NuGetPackages\FrightVision.Devices.Uniview.1.0.0.nupkg
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FrightVision.Devices", "FrightVision.Devices\FrightVision.Devices.csproj", "{DBDCBF69-60A4-4E48-A562-E9DB25BF246C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShiftExtractionTool", "ShiftExtractionTool\ShiftExtractionTool.csproj", "{7D19F9FD-801B-415E-B0C3-957B0F21FE52}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{9D5B58D7-6A36-421A-A2F5-58C258FEEFDA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9D5B58D7-6A36-421A-A2F5-58C258FEEFDA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9D5B58D7-6A36-421A-A2F5-58C258FEEFDA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9D5B58D7-6A36-421A-A2F5-58C258FEEFDA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C5556654-B131-4DFB-A1CD-A877A5EFB3F2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C5556654-B131-4DFB-A1CD-A877A5EFB3F2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C5556654-B131-4DFB-A1CD-A877A5EFB3F2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C5556654-B131-4DFB-A1CD-A877A5EFB3F2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D99A945B-DC34-4E77-8869-48F76CFAD62D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D99A945B-DC34-4E77-8869-48F76CFAD62D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D99A945B-DC34-4E77-8869-48F76CFAD62D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D99A945B-DC34-4E77-8869-48F76CFAD62D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DA401E75-CAC5-45D6-A220-01E0543ABA5D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DA401E75-CAC5-45D6-A220-01E0543ABA5D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DA401E75-CAC5-45D6-A220-01E0543ABA5D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DA401E75-CAC5-45D6-A220-01E0543ABA5D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{787E8C20-B3AF-4255-9AAA-3BB65046CCD4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{787E8C20-B3AF-4255-9AAA-3BB65046CCD4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{787E8C20-B3AF-4255-9AAA-3BB65046CCD4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{787E8C20-B3AF-4255-9AAA-3BB65046CCD4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B161EBA6-070A-4F27-8622-F127046D22BA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B161EBA6-070A-4F27-8622-F127046D22BA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B161EBA6-070A-4F27-8622-F127046D22BA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B161EBA6-070A-4F27-8622-F127046D22BA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B24BAEC8-B1AB-4FE5-AF15-0276ACB17B31}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B24BAEC8-B1AB-4FE5-AF15-0276ACB17B31}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B24BAEC8-B1AB-4FE5-AF15-0276ACB17B31}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B24BAEC8-B1AB-4FE5-AF15-0276ACB17B31}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8084B633-AF95-474B-9F72-80BF81071501}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8084B633-AF95-474B-9F72-80BF81071501}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8084B633-AF95-474B-9F72-80BF81071501}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8084B633-AF95-474B-9F72-80BF81071501}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DBDCBF69-60A4-4E48-A562-E9DB25BF246C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DBDCBF69-60A4-4E48-A562-E9DB25BF246C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DBDCBF69-60A4-4E48-A562-E9DB25BF246C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DBDCBF69-60A4-4E48-A562-E9DB25BF246C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7D19F9FD-801B-415E-B0C3-957B0F21FE52}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7D19F9FD-801B-415E-B0C3-957B0F21FE52}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7D19F9FD-801B-415E-B0C3-957B0F21FE52}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7D19F9FD-801B-415E-B0C3-957B0F21FE52}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{787E8C20-B3AF-4255-9AAA-3BB65046CCD4} = {63817A7D-31B2-4F03-8592-2A104D9278CD}
+		{B161EBA6-070A-4F27-8622-F127046D22BA} = {44A7180D-641E-4A9A-9588-7D6E603AA1CD}
+		{B24BAEC8-B1AB-4FE5-AF15-0276ACB17B31} = {63817A7D-31B2-4F03-8592-2A104D9278CD}
+		{8084B633-AF95-474B-9F72-80BF81071501} = {44A7180D-641E-4A9A-9588-7D6E603AA1CD}
+		{7D19F9FD-801B-415E-B0C3-957B0F21FE52} = {63817A7D-31B2-4F03-8592-2A104D9278CD}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {9CFDF153-0953-4E08-9397-EBF076260707}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,69 @@
+﻿<Window x:Class="ShiftExtractionTool.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ShiftExtractionTool"
+        xmlns:vm="clr-namespace:ShiftExtractionTool.ViewModels"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance vm:MainWindowViewModel, IsDesignTimeCreatable=False}"
+        Title="{Binding Title}" Height="275" Width="400"
+        SizeToContent="Height" ResizeMode="NoResize">
+    <Window.Resources>
+        <ResourceDictionary>
+
+            <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+            <Style TargetType="StackPanel">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsProcessing}" Value="True">
+                        <Setter Property="IsEnabled" Value="False" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <StackPanel Orientation="Vertical" Margin="20, 10" HorizontalAlignment="Center">
+        <!--  Local videos root  -->
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+            <Label Content="Local videos root:           " HorizontalAlignment="Left" />
+            <TextBox Text="{Binding LocalVideosRoot}" Width="200" 
+                     Padding="5, 0"
+                     VerticalContentAlignment="Center" />
+        </StackPanel>
+
+        <!--  Concurrent conversions  -->
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+            <Label Content="Concurrent Convertions:" HorizontalAlignment="Left" />
+            <TextBox Text="{Binding NumberOfConcurrentConversions}" Width="200" 
+                     Padding="5, 0"
+                     VerticalContentAlignment="Center" />
+        </StackPanel>
+
+        <!--  Select a shift  -->
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+            <Label Content="Shift:                               " HorizontalAlignment="Left" />
+            <ComboBox ItemsSource="{Binding Shifts}" VerticalAlignment="Center"
+                      DisplayMemberPath="Id"
+                      SelectedItem="{Binding SelectedShift}" Width="200" />
+        </StackPanel>
+
+        <StackPanel Orientation="Vertical" Margin="0,0,0,10" 
+                    Visibility="{Binding IsShiftSelected, Converter={StaticResource BoolToVis}}">
+            <Label Content="{Binding SelectedShift.Created}" HorizontalAlignment="Left"
+                   ContentStringFormat="{}Shift Started: {0}" />
+            <Label Content="{Binding SelectedShift.Ended}" HorizontalAlignment="Left"
+                   ContentStringFormat="{}Shift Ended: {0}"/>
+            <Label Content="{Binding SelectedShift.Recordings.Count}" HorizontalAlignment="Left"
+                   ContentStringFormat="{}Recording Segment File(s): {0}"/>
+        </StackPanel>
+
+        <Button Content="Extract" IsEnabled="{Binding IsShiftSelected}" 
+                Command="{Binding ExtractCommand}" Width="100" Margin="0,0,0,10" />
+        <ProgressBar Maximum="{Binding MaximumProgress}" Value="{Binding CurrentProgress}"
+                     d:Maximum="100" d:Value="75" Height="10" Margin="10, 0" />
+        
+    </StackPanel>
+</Window>

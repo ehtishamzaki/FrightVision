@@ -1,0 +1,16 @@
+syntax = "proto3";
+package videobooth.facev2.events;
+
+// The response which will be streamed back to receiver
+// contains information about Person's data for specific scene
+message Event
+{
+	// Url of the camera providing the event
+	string CameraUrl = 1;
+	// Identifier provided by mqtt client
+	string PersonId = 2;
+	// Scene entry time for person, represented as UTC, unix time
+	uint64 enter = 3;
+	// optional: Scene exit time for person, represented as UTC, unix time
+	optional uint64 exit = 4;
+}

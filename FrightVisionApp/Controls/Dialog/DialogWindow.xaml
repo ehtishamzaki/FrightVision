@@ -1,0 +1,140 @@
+﻿<Window x:Class="FrightVision.App.Controls.DialogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:FrightVision.App.ViewModels.Dialog"
+        xmlns:c="clr-namespace:FrightVision.App.Converters"
+        xmlns:local="clr-namespace:FrightVision.App.Controls"
+        mc:Ignorable="d"
+        Title="DialogWindow"
+        MinHeight="250" MinWidth="400" MaxWidth="550" Padding="0"
+        AllowsTransparency="True" Background="Transparent" 
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize" 
+        SizeToContent="WidthAndHeight" WindowStyle="None">
+    <Window.DataContext>
+        <vm:DialogWindowViewModel />
+    </Window.DataContext>
+    <Window.Resources>
+        <ResourceDictionary x:Name="resources">
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Styles/Theme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <c:DialogTypeConverter x:Key="TypeConverter" />
+
+            <BitmapImage x:Key="Info" UriSource="/Resources/Dialog/Info.png" />
+            <BitmapImage x:Key="Success" UriSource="/Resources/Dialog/Success.png" />
+            <BitmapImage x:Key="Error" UriSource="/Resources/Dialog/Error.png" />
+
+            <SolidColorBrush x:Key="DBorderColor" Color="#FFE30712" />
+            <Style TargetType="Border">
+                <Setter Property="CornerRadius" Value="0, 0, 10, 10" />
+                <Setter Property="BorderThickness" Value="0.5,0.5,0.5,0.7" />
+                <Setter Property="BorderBrush" Value="{StaticResource DBorderColor}" />
+                <Setter Property="Margin" Value="0,0,5,5" />
+                <Setter Property="Padding" Value="0" />
+            </Style>
+            <Style TargetType="Grid">
+                <Setter Property="Margin" Value="0" />
+            </Style>
+
+            <Style x:Key="TitleText" BasedOn="{StaticResource ZeroPadLabel}" TargetType="Label">
+                <Setter Property="FontSize" Value="22" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="VerticalAlignment" Value="Stretch" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+            </Style>
+
+            <Style x:Key="BodyText" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{StaticResource TextForeground}" />
+                <Setter Property="Margin" Value="25" />
+                <Setter Property="FontSize" Value="18" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+                <Setter Property="TextWrapping" Value="WrapWithOverflow" />
+                <Setter Property="TextTrimming" Value="WordEllipsis" />
+            </Style>
+
+            <Style x:Key="MainButton" TargetType="Button">
+                <Setter Property="Margin" Value="0,0,0,20" />
+                <Setter Property="Height" Value="48" />
+                <Setter Property="MinWidth" Value="100" />
+                <Setter Property="Width" Value="Auto" />
+                <Setter Property="FontSize" Value="20" />
+                <Setter Property="FontWeight" Value="Medium" />
+                <Setter Property="Foreground" Value="{StaticResource TextForeground}" />
+                <Setter Property="Padding" Value="25,0" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Border.CornerRadius" Value="5" />
+
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border CornerRadius="{TemplateBinding Border.CornerRadius}" 
+                                    Background="{TemplateBinding Background}">
+                                <ContentPresenter x:Name="contentPresenter" Margin="{TemplateBinding Padding}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}" 
+                                      Content="{TemplateBinding Content}" 
+                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Opacity" Value="0.5"/>
+                    </Trigger>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter Property="Opacity" Value="0.4"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Border>
+        <Border.Effect>
+            <DropShadowEffect ShadowDepth="7" RenderingBias="Quality" />
+        </Border.Effect>
+        <Border.Background>
+            <ImageBrush ImageSource="/Resources/Dialog/bg_main.jpg" />
+        </Border.Background>
+        
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="48" />
+                <RowDefinition Height="*" />
+                <RowDefinition MaxHeight="100" Height="Auto" />
+            </Grid.RowDefinitions>
+
+             <!-- header area -->
+            <Grid Grid.Row="0" Background="{StaticResource DBorderColor}" MouseDown="Border_MouseDown">
+                <Label Style="{StaticResource TitleText}" Content="{Binding Title}" />
+            </Grid>
+
+            <!-- body area -->
+            <Grid Grid.Row="1">
+                <TextBlock Style="{StaticResource BodyText}" 
+                           Text="{Binding Message}"
+                           d:Text="Lorem Ipsum is simply dummy text &#x0a; of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum." />
+            </Grid>
+
+            <!-- footer area -->
+            <Button d:Content="Dont Panic!" Content="{Binding OKButtonText}" Grid.Row="2"
+                    Style="{StaticResource MainButton}" 
+                    Command="{Binding OkayClick_Command, Mode=OneWay}" 
+                    CommandParameter="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Window}}">
+                <Button.Background>
+                    <ImageBrush ImageSource="{Binding MessageType, Converter={StaticResource TypeConverter}, ConverterParameter={x:Reference resources}}"/>
+                </Button.Background>
+            </Button>
+
+        </Grid>
+    </Border>
+
+</Window>

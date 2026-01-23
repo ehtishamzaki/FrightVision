@@ -1,0 +1,49 @@
+﻿<UserControl x:Class="FrightVision.App.Controls.ScenePalette.HardwareProgressSpinner"
+             Name="thisSpinner"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:c="clr-namespace:FrightVision.App.Converters"
+             xmlns:clr="clr-namespace:System;assembly=mscorlib"
+             xmlns:gif="http://wpfanimatedgif.codeplex.com" 
+             mc:Ignorable="d" 
+             Width="Auto"
+             Height="Auto"
+             d:DesignHeight="200"
+             d:DesignWidth="200">
+    <UserControl.Resources>
+        <ResourceDictionary x:Name="resources">
+            <c:HardwareProgressConverter x:Key="ProgressConverter" />
+            <c:HardwareProgressErrorVisibilityConverter x:Key="NotErroredProgressConverter" />
+            <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
+            <x:Static   x:Key="statusNone" Member="clr:String.Empty" />
+            <clr:String x:Key="statusStarting">Scene is Starting Up...</clr:String>
+            <clr:String x:Key="statusStopping">Scene is Stopping...</clr:String>
+            <clr:String x:Key="statusInitialising">Initialising Scene...</clr:String>
+            <clr:String x:Key="statusRestartingReader">Restarting Tag Reader...</clr:String>
+            <clr:String x:Key="statusError">An Error was Encountered:</clr:String>
+            <clr:Boolean x:Key="True">True</clr:Boolean>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Background="{StaticResource ControlBackground}">
+
+        <!--Pass the hardware status strings to the converter to be selected-->
+        <StackPanel Orientation="Vertical" VerticalAlignment="Center">
+            <Image gif:ImageBehavior.AnimatedSource="pack://application:,,,/FrightVision.App;component\Resources\scene_error.png" 
+                   Visibility="{Binding HardwareControlProgress, Converter={StaticResource NotErroredProgressConverter}}"
+                   Height="45" Width="45" Stretch="UniformToFill"/>
+            <Label Content="{Binding HardwareControlProgress, Converter={StaticResource ProgressConverter}, ConverterParameter={x:Reference resources}}" 
+               d:Content="This is a status message..."
+               HorizontalAlignment="Center"
+               Style="{StaticResource DetailText}"/>
+            <Control Style="{StaticResource Pinwheel}"
+                     Visibility="{Binding HardwareControlProgress, Converter={StaticResource NotErroredProgressConverter}, ConverterParameter={StaticResource True}}"/>
+            <TextBlock Text="{Binding ErrorMessage}"
+                       FontSize="12" Foreground="{StaticResource TextForeground}" Padding="3" TextWrapping="Wrap" TextAlignment="Center"
+                   d:Text="I am an error message and I have a lot of text and I go on and on blah blah blah your tool is broken"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

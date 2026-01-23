@@ -1,0 +1,39 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Version>$(VersionPrefix)1.1.1</Version>
+    <AllowedLanguages>en;en-UK;en-US</AllowedLanguages>
+    <ResourceLanguages>$(AllowedLanguages)</ResourceLanguages>
+    <SatelliteResourceLanguages>$(AllowedLanguages)</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FrightVision.Data\FrightVision.Data.csproj" />
+    <ProjectReference Include="..\FrightVision.Lib\FrightVision.csproj" />
+    <PackageReference Include="CrypticWizard.RandomWordGenerator" Version="0.9.5" />
+    <PackageReference Include="Google.Protobuf" Version="3.28.2" />
+    <PackageReference Include="Grpc.Net.Client" Version="2.66.0" />
+    <PackageReference Include="Grpc.Tools" Version="2.66.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Xabe.FFmpeg" Version="5.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Protobuf Include="Protos\*.proto" GrpcServices="Client">
+      <ProtoRoot>Protos\</ProtoRoot>
+    </Protobuf>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="NetSDKCS">
+      <HintPath>..\..\..\FrightVision.App v1.2.7\FrightVision.App v1.2.7\NetSDKCS.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>

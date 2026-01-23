@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <Version>$(VersionPrefix)1.1.0</Version>
+    <AllowedLanguages>en;en-UK;en-US</AllowedLanguages>
+    <ResourceLanguages>$(AllowedLanguages)</ResourceLanguages>
+    <SatelliteResourceLanguages>$(AllowedLanguages)</SatelliteResourceLanguages>
+  </PropertyGroup>
+  
+  <ItemGroup>
+    <ProjectReference Include="..\FrightVision.Data\FrightVision.Data.csproj" />
+  </ItemGroup>
+
+</Project>

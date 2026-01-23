@@ -1,0 +1,51 @@
+﻿<Window x:Class="FrightVision.App.Windows.Splash"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
+        xmlns:local="clr-namespace:FrightVision.App.Windows"
+        mc:Ignorable="d"
+        Title="SplashScreen" Height="600" Width="1024" 
+        ResizeMode="NoResize" 
+        WindowStartupLocation="CenterScreen" 
+        WindowStyle="None" 
+        Initialized="Splash_Initialized">
+    <Window.Resources>
+        <Style TargetType="Label">
+            <Setter Property="Foreground" Value="{StaticResource TextForeground}" />
+        </Style>
+    </Window.Resources>
+    <Window.Background>
+        <ImageBrush ImageSource="/Resources/splash.jpg" Stretch="UniformToFill"/>
+    </Window.Background>
+    <Grid >
+        <Label Style="{StaticResource TitleText}" FontSize="45" HorizontalAlignment="Left" Margin="591,370,0,0" VerticalAlignment="Top" Height="56" Width="208">
+            <Label.Effect>
+                <DropShadowEffect Color="Silver" BlurRadius="3" ShadowDepth="6"/>
+            </Label.Effect>
+            <Label.Triggers>
+                <EventTrigger RoutedEvent="Loaded">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Duration="0:0:1" 
+                                             From="4" To="2" AutoReverse="True"
+                                             RepeatBehavior="Forever"
+                                             Storyboard.TargetProperty="Effect.ShadowDepth" />
+                            <DoubleAnimation Duration="0:0:1" 
+                                             From="3" To="10" AutoReverse="True"
+                                             RepeatBehavior="Forever"
+                                             Storyboard.TargetProperty="Effect.BlurRadius" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+            </Label.Triggers>
+            CAPTURE
+        </Label>
+        <Label Style="{StaticResource TitleText}" 
+               Margin="670,521,81,25" 
+               Content="{Binding Source={x:Static sys:DateTime.Today}}"
+               ContentStringFormat="{}Videobooth Systems Ltd {0:yyyy}" />
+        <Control Style="{StaticResource Pinwheel}"  Width="50" Height="50" Margin="948,509,26,26"/>
+    </Grid>
+</Window>

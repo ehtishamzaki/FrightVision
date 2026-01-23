@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "Frightvision.InitialiseApp": {
+      "commandName": "Project",
+      "commandLineArgs": "deskey"
+    }
+  }
+}

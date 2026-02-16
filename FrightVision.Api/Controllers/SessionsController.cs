@@ -1,11 +1,10 @@
 ﻿using FrightVision.Api.Models;
-using FrightVision.Data.Migrations;
+using FrightVision.Api.Services;
 using FrightVision.Data.Model;
 using FrightVision.Lib.Auxiliary;
 using FrightVision.Licensing;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Serilog;
 using System.Diagnostics;
@@ -25,11 +24,18 @@ namespace FrightVision.Api.Controllers
 
         private readonly ILicensingProvider _license;
 
-        public SessionsController(Data.DatabaseContext db, IOptions<ApiConfig> config, ILicensingProvider license)
+        private readonly IDatabaseInitializer _dbInitializer;
+
+        public SessionsController(
+            Data.DatabaseContext db,
+            IOptions<ApiConfig> config,
+            ILicensingProvider license,
+            IDatabaseInitializer dbInitializer)
         {
             _db = db;
             _config = config.Value;
             _license = license;
+            _dbInitializer = dbInitializer;
             _semaphore ??= new SemaphoreSlim(_config.MaxFFmpegConcurrentConversions, _config.MaxFFmpegConcurrentConversions);
         }
 
@@ -39,22 +45,12 @@ namespace FrightVision.Api.Controllers
             Log.Debug("{funcName} called with {shiftOffset}={shiftOffsetNum} and {Count} EPCs: {epcs}",
                 nameof(CreateSession), nameof(shiftOffset), shiftOffset, epcs.Count, epcs.ToList());
 
-            try
+            if (!_dbInitializer.IsReady)
             {
-                // make sure the database is created
-                // also check and migrate the database
-                if (!_db.HasLatestMigration<improved_efmodel>())
-                    _db.Database.Migrate();
-                // check if need to seed the data
-                _db.SeedData();
-            }
-            catch (Exception ex)
-            {
-                Log.Error(ex, "Unable to configure the database");
-                return Problem("The API is not yet configured", statusCode: 500);
+                Log.Error("Database is not ready: {error}", _dbInitializer.ErrorMessage);
+                return StatusCode(503, $"Database is not available: {_dbInitializer.ErrorMessage}");
             }
 
-            //todo: API instances should be related to the capture outlay, currently uses the default
             var outlay = _db.Outlays
                 .Include(e => e.GlobalConfiguration)
                 .FirstOrDefault(o => o.Description == OutlayEntity.ProductionOutlayKey);
@@ -89,7 +85,6 @@ namespace FrightVision.Api.Controllers
                 .Select(se => se.Scene)
                 .Distinct();
 
-            // get all the tags from scene events
             var tags = sceneEvents
                 .Select(e => e.Tag)
                 .DistinctBy(t => t.EPC)
@@ -111,8 +106,8 @@ namespace FrightVision.Api.Controllers
             List<Task> conversions = [];
             List<ClipResponse> clips = [];
 
-            CancellationTokenSource conversionTimeOut = new(_config.ConversionTimeoutSeconds * 1000);            
-            DirectoryInfo tempDir = Directory.CreateDirectory($"{_config.SessionTempOutputPath}\\session_{sessionId}");            
+            CancellationTokenSource conversionTimeOut = new(_config.ConversionTimeoutSeconds * 1000);
+            DirectoryInfo tempDir = Directory.CreateDirectory($"{_config.SessionTempOutputPath}\\session_{sessionId}");
 
             Log.Debug(sessionLogPrefix + $"Temp output dir: {tempDir}");
             Log.Debug(sessionLogPrefix + $"{scenes.Count()} scene(s) found");
@@ -143,7 +138,7 @@ namespace FrightVision.Api.Controllers
                 Log.Debug(clipLogPrefix + $"Recording count {recordings.Length} found for scene_{sceneNumber - 1}");
 
                 Dictionary<string, int> tagCount = epcs.ToDictionary(x => x, x => 0);
-                
+
                 var events = sceneEvents
                     .Where(se => se.Scene == scene)
                     .ToArray();
@@ -151,7 +146,7 @@ namespace FrightVision.Api.Controllers
 
                 int cycleTime = outlay.GlobalConfiguration.ClipGroupingBufferTime;
                 cycleTime = (cycleTime < 0) ? 0 : cycleTime;
-                
+
                 Log.Debug($"Using Attraction CycleTime of {cycleTime}s");
 
                 for (int i = 0; i < events.Length; i++)
@@ -159,7 +154,7 @@ namespace FrightVision.Api.Controllers
                     string tagKey = events[i].Tag.EPC;
                     if (!tagCount.ContainsKey(tagKey))
                         tagKey = tagCount.Keys.FirstOrDefault(x => tagKey.StartsWith(x)) ?? string.Empty;
-                    
+
                     if (string.IsNullOrWhiteSpace(tagKey))
                         continue;
                     Log.Debug(clipLogPrefix + $"Checking Event '{i + 1}' with tag {tagKey} for scene_{sceneNumber - 1}");
@@ -170,18 +165,14 @@ namespace FrightVision.Api.Controllers
                         tagCount[tagKey]--;
                     Log.Debug(clipLogPrefix + $"Event '{i + 1}' with tag '{tagKey}' count {tagCount[tagKey]} for scene_{sceneNumber - 1}");
 
-                    // check if all tags counter is zero
                     if (tagCount.All(x => x.Value == 0))
                     {
 
-                        // checking if there are more events and 
-                        // difference is more than specified seconds
                         if (i < events.Length - 2)
                         {
                             var timePassed = (events[i].TimeStamp - events[i + 1].TimeStamp).TotalSeconds;
                             Log.Debug(clipLogPrefix + $"Event '{i + 1}' total time passed '{timePassed}' for scene_{sceneNumber - 1}");
 
-                            //Bridge to next event if not enough time has passed
                             if (timePassed < cycleTime)
                                 continue;
                         }
@@ -191,25 +182,23 @@ namespace FrightVision.Api.Controllers
                         (double offset, double length, int recordingIndex) adjustedClipValues;
                         try
                         {
-                            //Sum the cuts between recordings so we can adjust the offset and select the right recording file
                             adjustedClipValues = ClipHelper.CalculateOffsetFromRecordings(recordings, start, duration);
                         }
                         catch (InvalidDataException ex)
                         {
                             Log.Error(ex, "Error in {name}, start time: '{startTime}', Duration: '{duration}'\nRecording Id's: ",
-                                nameof(ClipHelper.CalculateOffsetFromRecordings), start, duration, 
+                                nameof(ClipHelper.CalculateOffsetFromRecordings), start, duration,
                                 string.Join(',', recordings.Select(x => x.Id)));
                             return Problem($"Couldn't find tag events that correspond with a recording: '{ex.Message}'", statusCode: 404);
                         }
-                        
-                        //Return a finished copy of the playlist
-                        string sequencePath =  $"{_config.LocalVideoRoot}\\" +
+
+                        string sequencePath = $"{_config.LocalVideoRoot}\\" +
                                                $"{recordings[adjustedClipValues.recordingIndex].SequenceFileLocation.Replace(".\\", "")}";
                         FileInfo sequenceFile = new(sequencePath);
-    
+
                         clipPath = sequenceFile.DirectoryName + $"\\clip_{clipId}.m3u8";
 
-                        System.IO.File.Copy(sequenceFile.FullName, clipPath);                        
+                        System.IO.File.Copy(sequenceFile.FullName, clipPath);
                         System.IO.File.AppendAllLines(clipPath, new string[] { "#EXT-X-ENDLIST" });
 
                         Log.Debug(clipLogPrefix + $"Finalised playlist file: '{clipPath}'");
@@ -237,13 +226,9 @@ namespace FrightVision.Api.Controllers
                     continue;
                 }
 
-                // prepare the scene file paths
                 var tempInputFile = $"{tempDir.FullName}\\temp-{clip.Label}.mp4";
                 var outputFile = $"{tempDir.FullName}\\{clip.Label}.mp4";
 
-                // generate the FFmpeg arguments based on offset
-                // only Add watermark if license is not active
-                // based on https://3.basecamp.com/4972257/buckets/21079996/card_tables/cards/7297283229#__recording_7631055504
                 string options = clip.Offset switch
                 {
                     <= 47700 => _license.IsActive
@@ -274,14 +259,12 @@ namespace FrightVision.Api.Controllers
                 var _finalVideoConvertion = new Conversion();
                 _tempVideoConvertion.OnDataReceived += VideoConvertion_OnDataReceived;
                 _finalVideoConvertion.OnDataReceived += VideoConvertion_OnDataReceived;
-                
+
                 conversions.Add(Task.Run(async () =>
                 {
                     try
                     {
-                        // check the current max conversion limit
                         await _semaphore.WaitAsync();
-                        // start the ffmpeg conversion
                         var tempConvertionResult = await _tempVideoConvertion.Start(options, conversionTimeOut.Token)
                             .ContinueWith(c =>
                             {
@@ -290,7 +273,6 @@ namespace FrightVision.Api.Controllers
                                 else if (c.Exception != null)
                                 {
                                     Log.Error(c.Exception, clipLogPrefix + $"{clip.Label} failed to convert: {c.Exception.Message ?? "unknown"}");
-                                    // log all the inner exceptions if any
                                     if (c.Exception.InnerExceptions != null && c.Exception.InnerExceptions.Count != 0)
                                         Array.ForEach(c.Exception.InnerExceptions.ToArray(),
                                             e => Log.Error(e, "Exception while " + clipLogPrefix + $"{clip.Label}"));
@@ -300,25 +282,21 @@ namespace FrightVision.Api.Controllers
                         if (tempConvertionResult == null)
                             return;
 
-                        // prepare the final scene file
                         Log.Debug(clipLogPrefix + "preparing final output file, Input=\"{input}\", Output=\"{output}\"", tempInputFile, outputFile);
                         var finalConversionOptions = $"-i \"{tempInputFile}\" -c copy -movflags +faststart \"{outputFile}\"";
                         Log.Debug(clipLogPrefix + $"Starting final conversion with options: {finalConversionOptions}");
 
-                        // process the final file
                         await _finalVideoConvertion.Start(finalConversionOptions, conversionTimeOut.Token)
                             .ContinueWith(c =>
                             {
                                 if (c.IsCompletedSuccessfully)
                                 {
                                     Log.Debug(clipLogPrefix + $"'{clip.Label}' converted in {c.Result.Duration}");
-                                    // delete the temp file
                                     new FileInfo(tempInputFile).Delete();
                                 }
                                 else if (c.Exception != null)
                                 {
                                     Log.Error(c.Exception, clipLogPrefix + $"{clip.Label} failed to convert: {c.Exception.Message ?? "unknown"}");
-                                    // log all the inner exceptions if any
                                     if (c.Exception.InnerExceptions != null && c.Exception.InnerExceptions.Count != 0)
                                         Array.ForEach(c.Exception.InnerExceptions.ToArray(),
                                             e => Log.Error(e, "Exception while " + clipLogPrefix + $"{clip.Label}"));
@@ -353,7 +331,7 @@ namespace FrightVision.Api.Controllers
             };
 
             try
-            {                
+            {
                 await Task.WhenAll(conversions);
             }
             catch (AggregateException ex) when (ex.InnerException is OperationCanceledException)
@@ -376,12 +354,11 @@ namespace FrightVision.Api.Controllers
                 const string error = "Not all conversions were successful";
 
                 Log.Error(sessionLogPrefix + $"{error}");
-                
+
                 return Problem(error, statusCode: 500);
             }
 
-            // filter the previews for response
-            clips = (_config.ForceClipOrderByScene 
+            clips = (_config.ForceClipOrderByScene
                 ? clips.OrderBy(p => p.SceneLabel)
                 : clips.OrderBy(p => p.StartTime)).ToList();
 
@@ -391,10 +368,10 @@ namespace FrightVision.Api.Controllers
                 {
                     continue;
                 }
-                       
+
                 response.Previews.Add(clips[i]);
             }
-            
+
             clips.Clear();
 
             Log.Information(sessionLogPrefix + $"Conversion completed with {response.Previews.Count} preview(s)");
@@ -409,6 +386,12 @@ namespace FrightVision.Api.Controllers
             foreach (var prop in session.GetType().GetProperties())
             {
                 Log.Debug($"[session:{id}] {prop.Name} : {prop.GetValue(session)}");
+            }
+
+            if (!_dbInitializer.IsReady)
+            {
+                Log.Error("Database is not ready: {error}", _dbInitializer.ErrorMessage);
+                return StatusCode(503, $"Database is not available: {_dbInitializer.ErrorMessage}");
             }
 
             _db.Tags.Load();
@@ -451,34 +434,30 @@ namespace FrightVision.Api.Controllers
 
                     return NotFound(msg);
                 }
-                    
-                // add the session xml to output directory
+
                 var xml = new SessionManifest(sessionEntity);
 
                 xml.Save(Path.Combine(sessionTempDir.FullName, $"{session.SessionCode}.xml"));
 
-                // create the session folder on the landing directory
                 string outPath = Path.Combine(_config.SessionOutputPath, session.SessionCode);
 
                 Directory.CreateDirectory(outPath);
                 Log.Debug($"[session:{id}] Output path: '{outPath}'");
-                
-                // move the temporary directory contents to landing directory                    
+
                 foreach (string dirPath in Directory.GetDirectories(sessionTempDir.FullName, "*", SearchOption.AllDirectories))
                 {
                     Directory.CreateDirectory(dirPath.Replace(sessionTempDir.FullName, outPath));
                 }
-                        
-                //Copy all the files & Replaces any files with the same name
+
                 foreach (string newPath in Directory.GetFiles(sessionTempDir.FullName, "*.*", SearchOption.AllDirectories))
                 {
                     System.IO.File.Copy(newPath, newPath.Replace(sessionTempDir.FullName, outPath), overwrite: true);
                 }
-                        
+
                 sessionTempDir.Delete(true);
-                
+
                 _db.SaveChanges();
-                
+
                 return Ok();
             }
             catch (Exception ex)
@@ -501,4 +480,3 @@ namespace FrightVision.Api.Controllers
         #endregion
     }
 }
-

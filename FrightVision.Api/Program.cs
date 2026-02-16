@@ -1,5 +1,6 @@
 using FrightVision;
 using FrightVision.Api.Models;
+using FrightVision.Api.Services;
 using FrightVision.Licensing;
 using FrightVision.Licensing.DESKey;
 using Microsoft.OpenApi.Models;
@@ -7,6 +8,7 @@ using Serilog;
 using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
+
 builder.Services.Configure<ApiConfig>(builder.Configuration.GetSection("Config"));
 
 Log.Logger = new LoggerConfiguration()
@@ -29,14 +31,14 @@ builder.Services.AddSwaggerGen(c =>
         Version = apiVersionString,
         Title = "FrightVision API",
         Description = "An API for converting and previewing video caputured in FrightVision",
-        
+
         Contact = new OpenApiContact
         {
             Name = "Samuel McNamara",
             Email = "skjmcnamara@gmail.com",
             Url = new Uri("https://github.com/darabman"),
         },
-    });    
+    });
 });
 
 #if DEBUG
@@ -51,9 +53,7 @@ try
 }
 catch (Exception ex)
 {
-    //DESkey drivers can throw some esoteric errors if the system is not properly configured
     Log.Error(ex, "Error encountered while trying to activate the license. Aborting.");
-
     return;
 }
 
@@ -65,6 +65,7 @@ Log.Information(licenseMessage);
 
 builder.Services.AddDbContext<FrightVision.Data.DatabaseContext>(ServiceLifetime.Transient);
 builder.Services.AddSingleton(license);
+builder.Services.AddSingleton<IDatabaseInitializer, DatabaseInitializer>();
 
 builder.Host.UseSerilog();
 
@@ -83,8 +84,16 @@ foreach (var key in config.GetType().GetProperties())
     {
         continue;
     }
-    
+
     Log.Debug($"{key.Name} : {val}");
+}
+
+var dbInitializer = app.Services.GetRequiredService<IDatabaseInitializer>();
+await dbInitializer.InitializeAsync();
+
+if (!dbInitializer.IsReady)
+{
+    Log.Warning("Database is not ready. API will return 503 for session endpoints until database is available.");
 }
 
 app.UseSwagger();
@@ -92,7 +101,9 @@ app.UseSwaggerUI(c =>
 {
     c.SwaggerEndpoint($"{apiVersionString}/swagger.json", "FrightVision API");
 });
+
 app.UseHttpsRedirection();
-app.UseAuthorization(); 
+app.UseAuthorization();
 app.MapControllers();
+
 await app.RunAsync();
